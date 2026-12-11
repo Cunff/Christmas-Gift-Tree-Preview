@@ -1,1 +1,22 @@
 #cine72-panel{position:fixed;z-index:10000;right:76px;top:12%;width:min(310px,calc(100vw - 90px));max-height:75vh;overflow:auto;padding:18px;border:1px solid #b99a60;border-radius:20px;background:#101827f5;color:#ffe4ae;box-shadow:0 18px 60px #0009;font:14px system-ui}#cine72-panel[hidden]{display:none}#cine72-panel h2{font-size:20px;margin:0 0 12px}#cine72-panel button,.cine72-overlay button,#cine72-exit{font:inherit;color:#ffe4ae;background:#253247;border:1px solid #a78b56;border-radius:10px;padding:10px;cursor:pointer;margin:4px}#cine72-panel button{display:block;width:100%;margin:6px 0}#cine72-panel button[aria-pressed=true]{background:#765a2c}#cine72-exit{display:none;position:fixed;top:12px;right:12px;z-index:10002}.cine72-clean #cine72-exit{display:block}.cine72-clean .ui,.cine72-clean #v6tools{visibility:hidden}.cine72-overlay{position:fixed;inset:0;z-index:10001;background:#080e19f5;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;align-content:center;gap:8px;color:#ffe4ae;font:16px system-ui}.cine72-overlay canvas{width:min(85vw,65vh);height:auto;display:block}.cine72-gallery{position:relative;width:100%;height:min(55vh,420px);perspective:900px;text-align:center}.cine72-photo{position:absolute;top:0;left:50%;width:38%;height:85%;object-fit:contain;border:2px solid #d5b578;border-radius:14px;background:#111a29;box-shadow:0 0 25px #d5b57844}.cine72-photo.p0{transform:translateX(-120%) rotateY(35deg) scale(.8);opacity:.65}.cine72-photo.p1{transform:translateX(-50%);z-index:2}.cine72-photo.p2{transform:translateX(20%) rotateY(-35deg) scale(.8);opacity:.65}.cine72-gallery p{position:absolute;bottom:0;width:100%;margin:0}@media(max-width:600px){#cine72-panel{right:8px;top:8%;width:min(310px,90vw)}.cine72-photo{width:55%}}
+/* V7.2 - Cinematic Button Size Fix */
+#cine72-launch {
+    width: 64px !important;
+    min-width: 64px !important;
+    min-height: 64px !important;
+    padding: 8px 4px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border-radius: 14px !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
+    text-align: center !important;
+    line-height: 1.4 !important;
+}
+
+#cine72-launch svg,
+#cine72-launch i {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 24px !important;
+}
