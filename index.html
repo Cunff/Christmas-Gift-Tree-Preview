@@ -11,12 +11,16 @@
 (function () {
   var errs = [];
   window.__GT_ERRS__ = errs;
+  window.__GT_BOOTING__ = true;
+  window.addEventListener('gt-boot-failed', function () { show(); });
   addEventListener('error', function (e) { errs.push(String((e && (e.message || e.error)) || e)); });
   addEventListener('unhandledrejection', function (e) { errs.push(String(e && e.reason && (e.reason.message || e.reason))); });
   function hasGL() { try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; } }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function show() {
-    if (window.__GT_READY__ || document.getElementById('bootErr')) return;
+    if (window.__GT_READY__) return;
+    if (window.__GT_BOOTING__ && !errs.length) return;
+    var old = document.getElementById('bootErr'); if (old) old.remove();
     var card = document.querySelector('.intro .card');
     if (!card) return;
     var single = !!document.querySelector('meta[name=gt-build]');
@@ -43,7 +47,7 @@
   document.addEventListener('click', function (e) {
     if (!window.__GT_READY__ && e.target.closest && e.target.closest('#startHand,#startMouse')) show();
   }, true);
-  addEventListener('load', function () { setTimeout(show, 1500); });
+  addEventListener('load', function () { setTimeout(function () { if (!window.__GT_READY__) { window.__GT_BOOTING__ = false; if (!errs.length) errs.push('Quá thời gian khởi động (20 giây). Kiểm tra Network và Console.'); show(); } }, 20000); });
 })();
 </script>
 <style>
@@ -425,7 +429,7 @@ body.blind .blindsec{display:block}
 <div class="cursor" id="cursor"></div>
 <div class="toast glass" id="toast" role="status"></div>
 <div class="wm" aria-hidden="true">Được remade lại bởi <b>@Trần Đình Quốc Hùng</b></div>
-<script type="module" src="./v7/launch.js?v=7.1.1"></script>
+
   <a href="https://github.com/Cunff/Chrismas-gift-tree-3D/wiki"
    target="_blank"
    rel="noopener noreferrer"
@@ -456,8 +460,6 @@ body.blind .blindsec{display:block}
     color: #ffd782;
 }
 </style>
-<script type="module" src="./js-vi3/main.js?v=7.1.1"></script>
-<script type="module" src="./v6/ui.js?v=7.0.1"></script>
-<script type="module" src="./v7/launch.js?v=7.1"></script>
+<script type="module" src="./v7/bootstrap.js?v=7.1.1"></script>
 </body>
 </html>
