@@ -339,6 +339,7 @@ function drawNext() {
 const tmp = new THREE.Vector3(), yAxis = new THREE.Vector3(0, 1, 0), camDir = new THREE.Vector3();
 let fpsAcc = 0, fpsFrames = 0, fpsChecked = false, fpsStart = 0;
 
+let cinema72 = null;
 function frame() {
   timer.update();
   const dt = Math.min(timer.getDelta(), MAX_DT);
@@ -366,6 +367,7 @@ function frame() {
   const sway = Math.sin(time * 0.13) * 0.035;
   camera.position.set(Math.sin(sway) * dist * Math.cos(pitch), 5.0 + Math.sin(pitch) * dist, Math.cos(sway) * dist * Math.cos(pitch));
   camera.lookAt(0, 5.0 + mix * 0.5, 0);
+  try { cinema72?.beforeCamera(dt,dist,pitch,sway,mix,!!activeCard || gesture.running,introOpen); } catch(e) { console.warn("Cinematic camera:",e); cinema72=null; }
   camera.updateMatrixWorld();
   camera.getWorldDirection(camDir);
   if (activeCard) showTarget.copy(camDir).multiplyScalar(8).add(camera.position).addScaledVector(camera.up, 0.45);
@@ -434,6 +436,7 @@ function frame() {
   if (env) env.update(time);
   snow.userData.update(time); bokeh.userData.update(time);
   universe7.tick(time);
+  try { cinema72?.tick(dt,state.quality,activeCard,introOpen); } catch(e) { console.warn("Cinematic effects:",e); cinema72=null; }
   composer.render();
 
   if (!introOpen && !fpsChecked) {
@@ -889,3 +892,5 @@ window.__app = {
   setMix, openCard: (i) => openCard(cards[i]), closeCard: () => closeCard(true), switchScene, setVersion, setQuality, toggleDrawer, togglePop, setBlind, setCamView,
   draw: () => drawNext(), get cards() { return cards; }, get phase() { return draw && draw.phase; }, get state() { return state; },
 };
+
+import("../v72/cinematic.js?v=7.2").then(({createCinema})=>{cinema72=createCinema({THREE,scene,camera,bloom,audio,app:window.__app});}).catch(e=>console.warn("Cinematic V7.2:",e));
