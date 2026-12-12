@@ -1,7 +1,7 @@
 // V7.1.1: tải mỗi module một lần, ghi lỗi khởi động rõ ràng.
 let stage = 'js-vi3/main.js';
 try {
-  await import('../js-vi3/main.js?v=7.2');
+  await import('../js-vi3/main.js?v=7.3');
   if (!window.__app || !window.__GT_READY__) throw new Error('Module chính đã tải nhưng chưa khởi tạo ứng dụng');
   document.getElementById('bootErr')?.remove();
   stage = 'v6/ui.js';
