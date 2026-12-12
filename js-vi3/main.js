@@ -9,7 +9,7 @@ import { DecoratedTree, TREE, treeRadius } from './tree.js';
 import { SCENES, buildScene } from './scenes.js?v=6.3';
 import { makeSnow } from './fx.js';
 import { PRESETS, presetById, makeCardTexture, makeMysteryTexture, iconDataUri, THEMES } from './gifts.js';
-import { GestureController } from './gesture.js';
+import { GestureController } from './gesture.js?v=7.3';
 import { Sound } from './audio.js?v=7.0.1';
 import { universe } from './universe.js?v=7.0.1';
 import { clamp, lerp, approach, easeInOut, glowSprite, glowTexture, disposeTree, escapeHTML } from './util.js';
@@ -346,13 +346,14 @@ function frame() {
   time += dt;
   const now = performance.now();
   gesture.update(now);
+  try { gesture.studio?.tick(now); } catch(e) { console.warn("Gesture V7.3",e); if(gesture.studio) gesture.studio.cfg.enabled=false; }
   updateHandUI();
 
   mix = approach(mix, mixTarget, dt * 0.72);
   tree.update(time, mix, dt);
 
   let steer = 0;
-  if (gesture.hand.visible && gesture.stable === 'open') {
+  if (gesture.hand.visible && gesture.stable === 'open' && (gesture.studio?.steer() ?? true)) {
     const dx = gesture.hand.x - 0.5;
     steer = Math.abs(dx) > 0.1 ? (dx - Math.sign(dx) * 0.1) * 3.2 : 0;
     handPitch = lerp(handPitch, (gesture.hand.y - 0.5) * 0.3, 0.05);
@@ -524,7 +525,7 @@ const gesture = new GestureController({
   },
   onGesture: (g, prev) => {
     if (gesture.ready) setPill(g === 'none' ? 'ready' : 'track', `Đang nhận diện cử chỉ · <b>${G_NAMES[g]}</b>`);
-    if (introOpen) return;
+    if (introOpen || gesture.studio?.consume(g)) return;
     if (!state.blind && prev === 'pinch' && g !== 'pinch') closeCard();
     if (g === 'open') { closeCard(); setMix(1); }
     else if (g === 'fist') { closeCard(); setMix(0); }
@@ -894,3 +895,5 @@ window.__app = {
 };
 
 import("../v72/cinematic.js?v=7.2").then(({createCinema})=>{cinema72=createCinema({THREE,scene,camera,bloom,audio,app:window.__app});}).catch(e=>console.warn("Cinematic V7.2:",e));
+
+import('../v73/studio.js?v=7.3').then(({createGestureStudio})=>{gesture.studio=createGestureStudio(gesture,{blocked:()=>introOpen||$('drawer').classList.contains('open')||!!document.querySelector('.pop.open')||document.getElementById('cine72-panel')?.hidden===false,zoom:delta=>{if(!activeCard)camDist=clamp(camDist+delta,13,34);},gift:()=>{if(introOpen)return;if(state.blind){if(activeCard)drawNext();else startDraw(nearestCard(gesture.hand.x*innerWidth,gesture.hand.y*innerHeight));}else{const c=nearestCard(gesture.hand.x*innerWidth,gesture.hand.y*innerHeight);if(c)openCard(c);}}});}).catch(e=>{console.warn('Gesture V7.3:',e);const b=$('gesture73-launch');if(b){b.disabled=true;b.title='Không tải được module cử chỉ thông minh';}});

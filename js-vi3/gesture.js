@@ -89,6 +89,7 @@ export class GestureController {
 
   stop() {
     this.running = false; this.ready = false;
+    this.studio?.reset();
     if (this.stream) this.stream.getTracks().forEach((t) => t.stop());
     this.stream = null; this.video.srcObject = null;
     this.hand.visible = false;
@@ -98,14 +99,16 @@ export class GestureController {
   update(now) {
     if (!this.ready || !this.running) return;
     const v = this.video;
-    if (v.readyState < 2 || v.currentTime === this.lastVideoTime || now - this.lastRun < 30) {
+    if (v.readyState < 2 || v.currentTime === this.lastVideoTime || now - this.lastRun < (this.studio?.interval() ?? 30)) {
       if (this.hand.visible && now - this.hand.lastSeen > 700) { this.hand.visible = false; this.push('none'); }
       return;
     }
     this.lastVideoTime = v.currentTime; this.lastRun = now;
     let res;
+    const started = performance.now();
     try { res = this.landmarker.detectForVideo(v, now); } catch (e) { return; }
     const lm = res && res.landmarks && res.landmarks[0];
+    this.studio?.ingest(lm, res?.handedness?.[0]?.[0]?.categoryName, now, performance.now()-started);
     this.draw(lm);
     if (!lm) {
       if (now - this.hand.lastSeen > 500) { this.hand.visible = false; this.push('none'); }
@@ -116,7 +119,7 @@ export class GestureController {
     // Ghi chú kỹ thuật
     const pt = g === 'pinch' ? { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } : avg(lm, [0, 5, 9, 13, 17]);
     const tx = clamp01((1 - pt.x - 0.15) / 0.7), ty = clamp01((pt.y - 0.12) / 0.66);
-    const k = 0.4;
+    const k = this.studio?.filter() ?? 0.4;
     this.hand.x += (tx - this.hand.x) * k; this.hand.y += (ty - this.hand.y) * k;
     this.push(g);
   }
@@ -139,7 +142,7 @@ export class GestureController {
 
   push(g) {
     if (g === this.raw) this.rawCount++; else { this.raw = g; this.rawCount = 1; }
-    const need = g === 'none' ? 5 : 3;
+    const need = this.studio?.frames(g) ?? (g === 'none' ? 5 : 3);
     if (this.rawCount >= need && this.stable !== g) this.setStable(g);
   }
   setStable(g) { const prev = this.stable; this.stable = g; this.onGesture(g, prev); }
