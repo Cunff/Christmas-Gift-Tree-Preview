@@ -340,12 +340,14 @@ const tmp = new THREE.Vector3(), yAxis = new THREE.Vector3(0, 1, 0), camDir = ne
 let fpsAcc = 0, fpsFrames = 0, fpsChecked = false, fpsStart = 0;
 
 let cinema72 = null;
+let world75 = null;
 function frame() {
   timer.update();
   const dt = Math.min(timer.getDelta(), MAX_DT);
   time += dt;
   const now = performance.now();
   gesture.update(now);
+  if (world75?.active) { requestAnimationFrame(frame); return; }
   try { gesture.studio?.tick(now); } catch(e) { console.warn("Gesture V7.3",e); if(gesture.studio) gesture.studio.cfg.enabled=false; }
   updateHandUI();
 
@@ -525,7 +527,7 @@ const gesture = new GestureController({
   },
   onGesture: (g, prev) => {
     if (gesture.ready) setPill(g === 'none' ? 'ready' : 'track', `Đang nhận diện cử chỉ · <b>${G_NAMES[g]}</b>`);
-    if (introOpen || gesture.studio?.consume(g)) return;
+    if (world75?.active || introOpen || gesture.studio?.consume(g)) return;
     if (!state.blind && prev === 'pinch' && g !== 'pinch') closeCard();
     if (g === 'open') { closeCard(); setMix(1); }
     else if (g === 'fist') { closeCard(); setMix(0); }
@@ -897,3 +899,5 @@ window.__app = {
 import("../v72/cinematic.js?v=7.2").then(({createCinema})=>{cinema72=createCinema({THREE,scene,camera,bloom,audio,app:window.__app});}).catch(e=>console.warn("Cinematic V7.2:",e));
 
 import('../v73/studio.js?v=7.3').then(({createGestureStudio})=>{gesture.studio=createGestureStudio(gesture,{blocked:()=>introOpen||$('drawer').classList.contains('open')||!!document.querySelector('.pop.open')||document.getElementById('cine72-panel')?.hidden===false,zoom:delta=>{if(!activeCard)camDist=clamp(camDist+delta,13,34);},gift:()=>{if(introOpen)return;if(state.blind){if(activeCard)drawNext();else startDraw(nearestCard(gesture.hand.x*innerWidth,gesture.hand.y*innerHeight));}else{const c=nearestCard(gesture.hand.x*innerWidth,gesture.hand.y*innerHeight);if(c)openCard(c);}}});}).catch(e=>{console.warn('Gesture V7.3:',e);const b=$('gesture73-launch');if(b){b.disabled=true;b.title='Không tải được module cử chỉ thông minh';}});
+
+import("../v75/world.js?v=7.5").then(({createWorld})=>{world75=createWorld({app:window.__app,hand:gesture,toggleHand:toggleGesture});$("world75-launch").disabled=false;}).catch(e=>{console.warn("World V7.5",e);$("world75-launch").title="Không tải được thế giới 3D";});
